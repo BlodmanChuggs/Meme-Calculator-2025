@@ -1,0 +1,499 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --void:#120a1f;
+    --void2:#1c0f33;
+    --hotpink:#ff2e9a;
+    --electric:#f4ff2e;
+    --cyan:#25f4ee;
+    --grape:#7b2fff;
+    --paper:#fdfbf3;
+    --bad:#ff4d4d;
+    --good:#3dffb0;
+  }
+
+  *{box-sizing:border-box;}
+
+  .mc2025{
+    font-family:'Space Mono', monospace;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(123,47,255,.55), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(255,46,154,.4), transparent 50%),
+      var(--void);
+    color:var(--paper);
+    padding:24px 14px 40px;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  .mc-title{
+    font-family:'Bangers', cursive;
+    letter-spacing:2px;
+    font-size:clamp(30px, 7vw, 48px);
+    line-height:1;
+    margin:0;
+    color:var(--electric);
+    -webkit-text-stroke:2px var(--void);
+    text-shadow:3px 3px 0 var(--hotpink), 6px 6px 0 var(--grape);
+    transform:rotate(-2deg);
+    text-align:center;
+  }
+  .mc-sub{
+    margin:8px 0 0;
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--cyan);
+    opacity:.85;
+    text-align:center;
+  }
+
+  .hud{
+    width:min(360px,100%);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--void2);
+    border:2px solid var(--grape);
+    border-radius:14px;
+    padding:10px 14px;
+    font-size:12px;
+  }
+  .hud .stat{ text-align:center; }
+  .hud .stat b{ display:block; font-size:17px; color:var(--electric); }
+  .hud .lives{ letter-spacing:2px; font-size:15px; }
+
+  .timerbar{
+    width:min(360px,100%);
+    height:8px;
+    border-radius:6px;
+    background:#2a1a44;
+    overflow:hidden;
+    border:1px solid var(--grape);
+  }
+  .timerfill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg, var(--good), var(--electric), var(--bad));
+    transform-origin:left;
+    transition:transform .1s linear;
+  }
+
+  .game-area{ display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+
+  .calc{
+    width:300px;
+    max-width:100%;
+    background:linear-gradient(160deg, var(--void2), #0d0618);
+    border:3px solid var(--hotpink);
+    border-radius:20px;
+    padding:16px;
+    box-shadow: 0 0 0 4px rgba(255,46,154,.12), 8px 10px 0 rgba(0,0,0,.5);
+    position:relative;
+  }
+  .screen{
+    background:#04121a;
+    border:2px solid var(--cyan);
+    border-radius:12px;
+    padding:14px 12px;
+    margin-bottom:14px;
+    min-height:86px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:relative;
+    overflow:hidden;
+  }
+  .screen.zap::before{
+    content:"";
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(37,244,238,.15) 0 2px, transparent 2px 4px);
+    animation:scan .25s linear;
+  }
+  .screen.wrong{ border-color:var(--bad); }
+  .screen.right{ border-color:var(--good); }
+  @keyframes scan{ from{opacity:1;} to{opacity:0;} }
+  .screen-tag{
+    position:absolute; top:6px; left:10px;
+    font-size:9px; letter-spacing:1px; color:var(--hotpink); text-transform:uppercase;
+  }
+  .screen-q{
+    font-size:22px; font-weight:700; text-align:center; color:var(--electric);
+    margin-top:10px;
+  }
+  .screen-ans{
+    font-size:26px; font-weight:700; text-align:right; color:var(--paper); min-height:30px;
+  }
+
+  .pad{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:8px;
+  }
+  .key{
+    border:none; border-radius:10px; padding:14px 0;
+    font-family:'Space Mono', monospace; font-weight:700; font-size:15px;
+    cursor:pointer; color:var(--void); background:var(--paper);
+    box-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .05s ease;
+  }
+  .key:active{ transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.35); }
+  .key.go{ background:var(--good); grid-column:span 2; }
+  .key.back{ background:var(--hotpink); color:var(--paper); }
+  .key.minus{ background:var(--cyan); }
+  .key.zero{ grid-column:span 2; }
+
+  .board{
+    width:min(360px, 100%);
+    background:linear-gradient(160deg, var(--void2), #0d0618);
+    border:3px solid var(--cyan);
+    border-radius:20px;
+    padding:14px;
+    box-shadow: 0 0 0 4px rgba(37,244,238,.12), -8px 10px 0 rgba(0,0,0,.5);
+  }
+  .board-title{
+    font-family:'Bangers', cursive; font-size:17px; letter-spacing:1px;
+    color:var(--hotpink); margin:0 0 10px; text-align:center;
+  }
+  .board-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .meme-btn{
+    border:none; border-radius:12px; padding:10px 4px;
+    background:var(--grape); color:var(--paper);
+    font-family:'Space Mono', monospace; font-weight:700; font-size:10.5px;
+    text-align:center; cursor:pointer; line-height:1.25;
+    box-shadow:0 3px 0 rgba(0,0,0,.4); transition:transform .05s ease, filter .15s ease;
+  }
+  .meme-btn span{ display:block; font-size:16px; margin-bottom:3px; }
+  .meme-btn:active{ transform:translateY(3px); box-shadow:0 0 0 rgba(0,0,0,.4); filter:brightness(1.3); }
+  .meme-btn:nth-child(6n+1){ background:var(--hotpink); }
+  .meme-btn:nth-child(6n+2){ background:var(--grape); }
+  .meme-btn:nth-child(6n+3){ background:#1f8f8a; }
+  .meme-btn:nth-child(6n+4){ background:#c2410c; }
+  .meme-btn:nth-child(6n+5){ background:#7b2fff; }
+  .meme-btn:nth-child(6n+6){ background:#c026d3; }
+
+  .overlay{
+    position:absolute; inset:0;
+    background:rgba(9,4,20,.94);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; text-align:center; padding:20px; border-radius:17px; z-index:5;
+  }
+  .overlay h2{
+    font-family:'Bangers', cursive; font-size:30px; color:var(--electric); margin:0;
+    text-shadow:3px 3px 0 var(--hotpink);
+  }
+  .overlay p{ font-size:12px; color:var(--cyan); max-width:260px; line-height:1.6; margin:0; }
+  .bigbtn{
+    font-family:'Bangers', cursive; letter-spacing:1px; font-size:18px;
+    background:var(--electric); color:var(--void); border:none;
+    padding:12px 26px; border-radius:12px; cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,.5);
+  }
+  .bigbtn:active{ transform:translateY(4px); box-shadow:none; }
+
+  .mc-footer{
+    max-width:640px; text-align:center; font-size:10.5px; color:#a89bd6;
+    line-height:1.6; letter-spacing:.4px;
+  }
+  .mc-footer b{ color:var(--electric); }
+
+  @media (prefers-reduced-motion: reduce){ .screen.zap::before{ animation:none; } }
+</style>
+
+<div class="mc2025">
+  <div>
+    <h1 class="mc-title">MEME CALCULATOR 2025</h1>
+    <p class="mc-sub">solve it fast, feed the soundboard, don't run out of lives</p>
+  </div>
+
+  <div class="hud">
+    <div class="stat">SCORE<b id="hudScore">0</b></div>
+    <div class="stat">COMBO<b id="hudCombo">x1</b></div>
+    <div class="stat">LIVES<span class="lives" id="hudLives">❤️❤️❤️</span></div>
+  </div>
+  <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+
+  <div class="game-area">
+    <div class="calc">
+      <div class="screen" id="screen">
+        <span class="screen-tag">round <span id="roundNum">1</span></span>
+        <div class="screen-q" id="qText">7 + 6</div>
+        <div class="screen-ans" id="ansText">&nbsp;</div>
+      </div>
+      <div class="pad" id="pad">
+        <button class="key back" data-k="back">⌫</button>
+        <button class="key minus" data-k="-">−</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+
+        <button class="key" data-k="9">9</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key zero" data-k="0">0</button>
+
+        <button class="key go" data-k="go">SUBMIT</button>
+      </div>
+
+      <div class="overlay" id="startOverlay">
+        <h2>READY?</h2>
+        <p>Solve the equation, type your answer, hit SUBMIT before the timer runs out. Wrong or too slow costs a life. Build combos for bigger meme payoffs.</p>
+        <button class="bigbtn" id="startBtn">TAP TO PLAY</button>
+      </div>
+
+      <div class="overlay" id="overOverlay" style="display:none;">
+        <h2>GAME OVER</h2>
+        <p id="overStats">Score: 0</p>
+        <button class="bigbtn" id="againBtn">PLAY AGAIN</button>
+      </div>
+    </div>
+
+    <div class="board">
+      <p class="board-title">MEME SOUNDBOARD (free play)</p>
+      <div class="board-grid" id="board"></div>
+    </div>
+  </div>
+
+  <p class="mc-footer">
+    All sounds are synthesized live with the Web Audio API — nothing to download, works instantly.
+    Tap once to unlock audio (browsers require a user gesture first).
+  </p>
+</div>
+
+<script>
+(function(){
+  const root = document.currentScript.previousElementSibling;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx;
+  function ac(){
+    if(!ctx) ctx = new AudioCtx();
+    if(ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function osc(freq, type, t0, dur, gainPeak, ctxRef){
+    const o = ctxRef.createOscillator();
+    const g = ctxRef.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ctxRef.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  }
+
+  function noiseBurst(t0, dur, gainPeak, ctxRef, filterFreq){
+    const bufSize = ctxRef.sampleRate * dur;
+    const buffer = ctxRef.createBuffer(1, bufSize, ctxRef.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2-1) * (1 - i/bufSize);
+    const src = ctxRef.createBufferSource();
+    src.buffer = buffer;
+    const filt = ctxRef.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.value = filterFreq || 1200;
+    const g = ctxRef.createGain();
+    g.gain.setValueAtTime(gainPeak, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt).connect(g).connect(ctxRef.destination);
+    src.start(t0);
+  }
+
+  const SOUNDS = {
+    vineBoom(){ const c=ac(),t=c.currentTime; osc(150,'sine',t,0.55,0.9,c); osc(60,'sine',t,0.6,0.9,c); noiseBurst(t,0.15,0.3,c,200); },
+    bruh(){ const c=ac(),t=c.currentTime; [0,0.18,0.36].forEach((off,i)=>osc(180-i*40,'sawtooth',t+off,0.18,0.5,c)); },
+    airhorn(){ const c=ac(),t=c.currentTime;
+      for(let i=0;i<3;i++){
+        const start=t+i*0.28, o=c.createOscillator(), g=c.createGain();
+        o.type='sawtooth'; o.frequency.setValueAtTime(370,start);
+        g.gain.setValueAtTime(0,start); g.gain.linearRampToValueAtTime(0.5,start+0.02);
+        g.gain.setValueAtTime(0.5,start+0.22); g.gain.exponentialRampToValueAtTime(0.0001,start+0.26);
+        o.connect(g).connect(c.destination); o.start(start); o.stop(start+0.28);
+      }},
+    sadTrombone(){ const c=ac(),t=c.currentTime; [330,311,294,262].forEach((f,i)=>osc(f,'triangle',t+i*0.22,0.28,0.45,c)); },
+    windowsError(){ const c=ac(),t=c.currentTime; [220,233,174].forEach(f=>osc(f,'square',t,0.5,0.22,c)); },
+    emotionalDamage(){ const c=ac(),t=c.currentTime; osc(880,'sine',t,0.12,0.6,c); osc(660,'sine',t+0.1,0.12,0.6,c); osc(1046,'sine',t+0.22,0.35,0.6,c); },
+    rimshot(){ const c=ac(),t=c.currentTime; osc(200,'sine',t,0.08,0.7,c); noiseBurst(t+0.08,0.18,0.6,c,4000); },
+    amongUs(){ const c=ac(),t=c.currentTime; osc(140,'sawtooth',t,0.5,0.5,c); osc(70,'sine',t,0.55,0.6,c); },
+    levelUp(){ const c=ac(),t=c.currentTime; [523,659,784,1046].forEach((f,i)=>osc(f,'square',t+i*0.09,0.15,0.35,c)); },
+    yeet(){ const c=ac(),t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(80,t+0.35);
+      g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.38);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.4); },
+    error404(){ const c=ac(),t=c.currentTime; osc(440,'square',t,0.1,0.4,c); osc(440,'square',t+0.14,0.1,0.4,c); osc(220,'square',t+0.28,0.3,0.4,c); },
+    tapClick(){ const c=ac(),t=c.currentTime; osc(700,'triangle',t,0.06,0.3,c); },
+    tick(){ const c=ac(),t=c.currentTime; osc(1000,'square',t,0.03,0.12,c); }
+  };
+
+  const MEME_LIST = [
+    {label:'Vine Boom', emoji:'💥', fn:'vineBoom'},
+    {label:'Bruh', emoji:'😐', fn:'bruh'},
+    {label:'Airhorn', emoji:'📯', fn:'airhorn'},
+    {label:'Sad Trombone', emoji:'🎺', fn:'sadTrombone'},
+    {label:'Windows Error', emoji:'🪟', fn:'windowsError'},
+    {label:'Emotional Damage', emoji:'📈', fn:'emotionalDamage'},
+    {label:'Rimshot', emoji:'🥁', fn:'rimshot'},
+    {label:'Among Us Drone', emoji:'🔪', fn:'amongUs'},
+    {label:'Level Up', emoji:'⭐', fn:'levelUp'},
+    {label:'Yeet', emoji:'🚀', fn:'yeet'},
+    {label:'Error 404', emoji:'❌', fn:'error404'}
+  ];
+
+  const board = root.querySelector('#board');
+  MEME_LIST.forEach(m=>{
+    const b = document.createElement('button');
+    b.className='meme-btn';
+    b.innerHTML = `<span>${m.emoji}</span>${m.label}`;
+    b.addEventListener('click', ()=> SOUNDS[m.fn]());
+    board.appendChild(b);
+  });
+
+  // ---- game state ----
+  const qText = root.querySelector('#qText');
+  const ansText = root.querySelector('#ansText');
+  const screen = root.querySelector('#screen');
+  const roundNum = root.querySelector('#roundNum');
+  const hudScore = root.querySelector('#hudScore');
+  const hudCombo = root.querySelector('#hudCombo');
+  const hudLives = root.querySelector('#hudLives');
+  const timerFill = root.querySelector('#timerFill');
+  const startOverlay = root.querySelector('#startOverlay');
+  const overOverlay = root.querySelector('#overOverlay');
+  const overStats = root.querySelector('#overStats');
+
+  let score=0, lives=3, combo=1, round=1, answer='', correctVal=0;
+  let timeLeft=0, timeMax=8, timerId=null;
+  let playing=false;
+
+  function flash(cls){
+    screen.classList.remove('zap','wrong','right');
+    void screen.offsetWidth;
+    screen.classList.add('zap');
+    if(cls) screen.classList.add(cls);
+    setTimeout(()=>screen.classList.remove(cls),350);
+  }
+
+  function updateHud(){
+    hudScore.textContent = score;
+    hudCombo.textContent = 'x'+combo;
+    hudLives.textContent = '❤️'.repeat(Math.max(lives,0)) + '🖤'.repeat(Math.max(3-lives,0));
+  }
+
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function newQuestion(){
+    const tier = Math.min(Math.floor(round/4), 4);
+    const max = 10 + tier*10;
+    const ops = tier < 1 ? ['+','-'] : (tier < 3 ? ['+','-','*'] : ['+','-','*','/']);
+    const op = ops[randInt(0, ops.length-1)];
+    let a,b,val;
+    if(op === '+'){ a=randInt(1,max); b=randInt(1,max); val=a+b; }
+    else if(op === '-'){ a=randInt(1,max); b=randInt(1,max); if(b>a)[a,b]=[b,a]; val=a-b; }
+    else if(op === '*'){ a=randInt(2,Math.max(3,Math.floor(max/4))); b=randInt(2,9); val=a*b; }
+    else { b=randInt(2,9); val=randInt(2,12); a=b*val; }
+    correctVal = val;
+    answer = '';
+    qText.textContent = `${a} ${op==='*'?'×':op==='/'?'÷':op} ${b}`;
+    ansText.textContent = '\u00A0';
+    roundNum.textContent = round;
+    timeMax = Math.max(4, 8 - tier*0.6);
+    timeLeft = timeMax;
+    timerFill.style.transform = 'scaleX(1)';
+  }
+
+  function loseLife(reasonSound){
+    lives -= 1;
+    combo = 1;
+    SOUNDS[reasonSound]();
+    flash('wrong');
+    updateHud();
+    if(lives <= 0){ endGame(); return; }
+    round += 1;
+    newQuestion();
+  }
+
+  function correctAnswer(){
+    const gained = 10 * combo;
+    score += gained;
+    combo = Math.min(combo+1, 8);
+    round += 1;
+    flash('right');
+    if(combo >= 6) SOUNDS.emotionalDamage();
+    else if(combo >= 3) SOUNDS.levelUp();
+    else SOUNDS.rimshot();
+    updateHud();
+    newQuestion();
+  }
+
+  function tickTimer(){
+    timeLeft -= 0.1;
+    const pct = Math.max(timeLeft/timeMax, 0);
+    timerFill.style.transform = `scaleX(${pct})`;
+    if(timeLeft <= 2 && Math.round(timeLeft*10)%3===0) SOUNDS.tick();
+    if(timeLeft <= 0){ loseLife('sadTrombone'); }
+  }
+
+  function startGame(){
+    score=0; lives=3; combo=1; round=1;
+    updateHud();
+    startOverlay.style.display='none';
+    overOverlay.style.display='none';
+    playing=true;
+    newQuestion();
+    if(timerId) clearInterval(timerId);
+    timerId = setInterval(()=>{ if(playing) tickTimer(); }, 100);
+  }
+
+  function endGame(){
+    playing=false;
+    clearInterval(timerId);
+    SOUNDS.windowsError();
+    overStats.textContent = `Final score: ${score} · Rounds survived: ${round-1}`;
+    overOverlay.style.display='flex';
+  }
+
+  root.querySelector('#startBtn').addEventListener('click', ()=>{ ac(); startGame(); });
+  root.querySelector('#againBtn').addEventListener('click', ()=>{ ac(); startGame(); });
+
+  root.querySelector('#pad').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.key');
+    if(!btn || !playing) return;
+    const k = btn.dataset.k;
+
+    if(k === 'back'){
+      answer = answer.slice(0,-1);
+      ansText.textContent = answer || '\u00A0';
+      SOUNDS.tapClick();
+      return;
+    }
+    if(k === 'go'){
+      if(answer === ''){ SOUNDS.tapClick(); return; }
+      const num = Number(answer);
+      if(num === correctVal){ correctAnswer(); }
+      else { loseLife('sadTrombone'); }
+      return;
+    }
+    if(k === '-'){
+      answer = answer.startsWith('-') ? answer.slice(1) : '-' + answer;
+      ansText.textContent = answer || '\u00A0';
+      SOUNDS.tapClick();
+      return;
+    }
+    if(answer.replace('-','').length >= 5) { SOUNDS.tapClick(); return; }
+    answer += k;
+    ansText.textContent = answer;
+    SOUNDS.tapClick();
+  });
+})();
+</script>
